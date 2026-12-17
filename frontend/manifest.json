@@ -1,0 +1,15 @@
+{
+  "name": "practice24x7 — NEET PYQ Practice",
+  "short_name": "practice24x7",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0D1117",
+  "theme_color": "#F59E0B",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# Raw source book JSONs (~783 MB)
+/*.json
+
+# Secrets & local virtual environment
+backend/.env
+backend/.venv/
+
+# Heavy local intermediate artifacts (keep pyq_tracker.db & extracted JSONs)
+backend/data/pages/
+backend/data/ocr/
+backend/data/images/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store

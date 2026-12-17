@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>practice24x7 — NEET PYQ Practice</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="min-h-screen pb-20 md:pb-6">
+  <!-- Top Navbar -->
+  <header class="surface-card sticky top-0 z-30 border-x-0 border-t-0">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('practice')">
+        <img src="/icon.svg" alt="practice24x7" class="w-8 h-8 rounded-lg" />
+        <div>
+          <span class="font-bold text-lg tracking-tight">practice<span class="accent-gold">24x7</span></span>
+          <span class="hidden sm:inline-block text-xs text-muted ml-2">NEET PYQ Engine</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
+        <button data-tab="practice" onclick="switchView('practice')" class="nav-btn py-1 nav-active">Practice</button>
+        <button data-tab="mock" onclick="switchView('mock')" class="nav-btn py-1">Mock Test</button>
+        <button data-tab="history" onclick="switchView('history')" class="nav-btn py-1">History & Tracker</button>
+        <button data-tab="ai" onclick="switchView('ai')" class="nav-btn py-1">AI & Voice</button>
+        <button data-tab="owner" onclick="switchView('owner')" class="nav-btn py-1">Owner</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <select id="userSelect" onchange="onUserChange()" class="surface-subtle rounded-lg px-2.5 py-1.5 text-xs font-medium"></select>
+        <button onclick="promptNewUser()" class="surface-subtle rounded-lg px-2.5 py-1.5 text-xs font-semibold accent-sage hover:opacity-80">+ Friend</button>
+        <span id="goalPill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold surface-subtle accent-gold">Goal: 0/30</span>
+        <button onclick="toggleTheme()" id="themeBtn" class="surface-subtle rounded-lg px-2.5 py-1.5 text-xs" title="Toggle Light/Dark">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <!-- VIEW 1: PRACTICE -->
+    <section id="view-practice" class="view-section">
+      <div id="subjectPicker" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
+
+      <div id="chapterPanel" class="hidden surface-card rounded-xl p-4 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 id="chapterPanelTitle" class="text-lg font-bold"></h2>
+            <p class="text-xs text-muted">Select a chapter and practice mode</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="practiceMode" class="surface-subtle rounded-lg px-3 py-1.5 text-xs font-medium">
+              <option value="unattempted">Unattempted</option>
+              <option value="wrong">Wrong Only</option>
+              <option value="bookmarked">Bookmarked</option>
+              <option value="all">All Questions</option>
+            </select>
+            <button onclick="closeChapters()" class="text-xs text-muted hover:underline">Back to Subjects</button>
+          </div>
+        </div>
+        <div id="chapterList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Practice Runner -->
+      <div id="practiceRunner" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 surface-card rounded-xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-[var(--border)]">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="qBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+              <span id="qChapterLabel" class="text-xs font-medium text-muted"></span>
+              <span id="qYearBadge" class="px-2 py-0.5 rounded text-xs surface-subtle accent-gold font-semibold"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleCurrentBookmark()" id="bookmarkBtn" class="surface-subtle px-2.5 py-1 rounded-lg text-xs font-medium">☆ Bookmark</button>
+              <button onclick="exitPractice()" class="text-xs text-muted hover:underline">Chapters</button>
+            </div>
+          </div>
+
+          <div id="qStem" class="text-base leading-relaxed mb-4 whitespace-pre-wrap"></div>
+          <div id="qScanWrap" class="hidden mb-4">
+            <button onclick="toggleScanPreview()" class="text-xs accent-gold underline mb-2">Toggle Original Book Page Scan</button>
+            <img id="qScanImg" src="" alt="Original page scan" class="hidden w-full max-h-96 object-contain rounded-lg border border-[var(--border)] bg-white" />
+          </div>
+
+          <div id="qOptions" class="space-y-2.5 mb-5"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--border)]">
+            <button onclick="skipQuestion()" class="surface-subtle px-4 py-2 rounded-lg text-sm font-medium">Skip (0)</button>
+            <div class="flex items-center gap-2">
+              <button id="checkBtn" onclick="submitAnswer()" class="bg-gold px-5 py-2 rounded-lg text-sm font-bold">Check Answer</button>
+              <button id="nextBtn" onclick="loadNextQuestion()" class="hidden bg-sage px-5 py-2 rounded-lg text-sm font-bold">Next Q →</button>
+            </div>
+          </div>
+
+          <div id="qFeedback" class="hidden mt-5 p-4 rounded-xl surface-subtle"></div>
+        </div>
+
+        <!-- Side Panel -->
+        <aside class="surface-card rounded-xl p-5 h-fit space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted">Stopwatch</span>
+            <span id="stopwatch" class="font-mono text-lg font-bold accent-gold">00:00</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted">Session Score</span>
+            <span id="sessionScore" class="font-mono text-lg font-bold accent-sage">0</span>
+          </div>
+          <hr class="border-[var(--border)]" />
+          <div class="space-y-2">
+            <button onclick="openQuestionDoubt()" class="w-full surface-subtle hover:border-[var(--gold)] py-2.5 px-3 rounded-lg text-sm font-semibold text-left">🤖 Ask AI About This Question</button>
+            <button onclick="loadChapterCheatsheet()" class="w-full surface-subtle hover:border-[var(--sage)] py-2.5 px-3 rounded-lg text-sm font-semibold text-left">📄 Chapter Cheat-Sheet</button>
+          </div>
+          <div id="sideAiBox" class="hidden p-3 rounded-lg surface-subtle text-xs leading-relaxed max-h-80 overflow-y-auto whitespace-pre-wrap"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 2: MOCK TEST -->
+    <section id="view-mock" class="view-section hidden">
+      <div id="mockSetup" class="surface-card rounded-xl p-6 max-w-xl mx-auto space-y-4">
+        <h2 class="text-xl font-bold">Custom Timed Mock Test</h2>
+        <p class="text-xs text-muted">Real NEET scoring: +4 Correct, -1 Wrong, 0 Skipped.</p>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Subject</label>
+          <select id="mockSubject" class="w-full surface-subtle rounded-lg px-3 py-2 text-sm">
+            <option value="all">All Subjects (Mixed)</option>
+            <option value="biology">Biology</option>
+            <option value="chemistry">Chemistry</option>
+            <option value="physics">Physics</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Questions</label>
+            <input id="mockCount" type="number" value="10" min="1" max="180" class="w-full surface-subtle rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Minutes</label>
+            <input id="mockMinutes" type="number" value="15" min="1" max="200" class="w-full surface-subtle rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <button onclick="startMockTest()" class="w-full bg-gold py-2.5 rounded-lg font-bold text-sm">Start Mock Test</button>
+      </div>
+
+      <div id="mockRunner" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 surface-card rounded-xl p-5">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-[var(--border)]">
+            <span id="mockProgressLabel" class="text-sm font-bold">Question 1</span>
+            <span id="mockTimer" class="font-mono text-base font-bold accent-gold">15:00</span>
+          </div>
+          <div id="mockStem" class="text-base leading-relaxed mb-4 whitespace-pre-wrap"></div>
+          <div id="mockOptions" class="space-y-2.5 mb-5"></div>
+          <div class="flex justify-between pt-3 border-t border-[var(--border)]">
+            <button onclick="prevMockQ()" class="surface-subtle px-4 py-2 rounded-lg text-sm">← Prev</button>
+            <div class="flex gap-2">
+              <button onclick="nextMockQ()" class="surface-subtle px-4 py-2 rounded-lg text-sm">Next →</button>
+              <button onclick="finishMockTestUI()" class="bg-sage px-4 py-2 rounded-lg text-sm font-bold">Finish & Score</button>
+            </div>
+          </div>
+        </div>
+        <aside class="surface-card rounded-xl p-5 h-fit">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-muted mb-3">Question Palette</h3>
+          <div id="mockPalette" class="grid grid-cols-5 gap-2"></div>
+        </aside>
+      </div>
+
+      <div id="mockResult" class="hidden surface-card rounded-xl p-6 max-w-xl mx-auto text-center space-y-3"></div>
+    </section>
+
+    <!-- VIEW 3: HISTORY & TRACKER -->
+    <section id="view-history" class="view-section hidden space-y-6">
+      <div id="trackerCards" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 surface-card rounded-xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-base font-bold">Attempt History & Mistake Notebook</h3>
+            <div class="flex gap-2">
+              <select id="histSubject" onchange="loadTrackerView()" class="surface-subtle rounded-lg px-2.5 py-1 text-xs">
+                <option value="">All Subjects</option>
+                <option value="biology">Biology</option>
+                <option value="chemistry">Chemistry</option>
+                <option value="physics">Physics</option>
+              </select>
+              <select id="histStatus" onchange="loadTrackerView()" class="surface-subtle rounded-lg px-2.5 py-1 text-xs">
+                <option value="all">All</option>
+                <option value="correct">Correct</option>
+                <option value="wrong">Wrong</option>
+                <option value="skipped">Skipped</option>
+              </select>
+            </div>
+          </div>
+          <div id="historyList" class="space-y-2 max-h-[460px] overflow-y-auto"></div>
+        </div>
+        <div class="space-y-6">
+          <div class="surface-card rounded-xl p-5">
+            <h3 class="text-base font-bold mb-3">Weak Chapters (&lt;60% / &gt;90s)</h3>
+            <div id="weakList" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="surface-card rounded-xl p-5">
+            <h3 class="text-base font-bold mb-3">Friend Leaderboard</h3>
+            <div id="leaderboardList" class="space-y-2 text-sm"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: 4-PATH AI & VOICE CHAT -->
+    <section id="view-ai" class="view-section hidden max-w-4xl mx-auto">
+      <div class="surface-card rounded-xl p-5 flex flex-col h-[74vh]">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[var(--border)]">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold">4-Path AI Study & Voice Tutor</h2>
+            <span id="aiRouteBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold badge-chitchat">route: ready</span>
+          </div>
+          <label class="flex items-center gap-1.5 text-xs cursor-pointer">
+            <input id="autoSpeakToggle" type="checkbox" class="accent-amber-500" />
+            <span>Auto-Speak Replies (Free TTS)</span>
+          </label>
+        </div>
+        <div id="chatMessages" class="flex-1 overflow-y-auto space-y-3 pr-1 mb-4"></div>
+        <form onsubmit="sendChat(event)" class="flex gap-2">
+          <button type="button" id="micBtn" onclick="toggleVoiceInput()" class="surface-subtle px-3.5 py-2.5 rounded-xl text-sm font-semibold" title="Free Voice Input">🎤</button>
+          <input id="chatInput" type="text" placeholder="Ask Physics, Chemistry, Biology, or study chit-chat..." class="flex-1 surface-subtle rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--gold)]" />
+          <button type="submit" class="bg-gold px-5 py-2.5 rounded-xl text-sm font-bold">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 5: OWNER MONITOR -->
+    <section id="view-owner" class="view-section hidden space-y-6">
+      <div id="ownerLoginCard" class="surface-card rounded-xl p-6 max-w-md mx-auto space-y-4">
+        <h2 class="text-xl font-bold">Owner Access — <span class="accent-gold">Obito</span></h2>
+        <p class="text-xs text-muted">Enter your Owner ID and Password to view user progress & live activity.</p>
+        <form onsubmit="submitOwnerLogin(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Owner ID</label>
+            <input id="ownerIdInput" type="text" required placeholder="Enter Owner ID" class="w-full surface-subtle rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Password</label>
+            <input id="ownerPassInput" type="password" required placeholder="Enter Password" class="w-full surface-subtle rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div id="ownerLoginErr" class="hidden text-xs text-red-400"></div>
+          <button type="submit" class="w-full bg-gold py-2.5 rounded-lg text-sm font-bold">Unlock Owner Monitor</button>
+        </form>
+      </div>
+
+      <div id="ownerDashboard" class="hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-bold">Owner Activity Monitor — <span class="accent-gold">Obito</span></h2>
+            <p class="text-xs text-muted">Track every user's daily progress, accuracy, and live attempts</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="loadOwnerView()" class="surface-subtle px-3 py-1.5 rounded-lg text-xs font-semibold accent-gold">↻ Refresh</button>
+            <button onclick="logoutOwner()" class="surface-subtle px-3 py-1.5 rounded-lg text-xs text-muted">🔒 Lock</button>
+          </div>
+        </div>
+        <div id="ownerUsersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div class="surface-card rounded-xl p-5">
+          <h3 class="text-base font-bold mb-3">Recent Global Activity</h3>
+          <div id="ownerRecentFeed" class="space-y-2 max-h-96 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 surface-card border-x-0 border-b-0 flex justify-around py-2 text-xs z-30">
+    <button onclick="switchView('practice')" class="flex flex-col items-center gap-0.5"><span>📘</span><span>Practice</span></button>
+    <button onclick="switchView('mock')" class="flex flex-col items-center gap-0.5"><span>⏱️</span><span>Mock</span></button>
+    <button onclick="switchView('history')" class="flex flex-col items-center gap-0.5"><span>📊</span><span>History</span></button>
+    <button onclick="switchView('ai')" class="flex flex-col items-center gap-0.5"><span>🤖</span><span>AI</span></button>
+    <button onclick="switchView('owner')" class="flex flex-col items-center gap-0.5"><span>👑</span><span>Owner</span></button>
+  </nav>
+
+  <script src="/app.js"></script>
+</body>
+</html>

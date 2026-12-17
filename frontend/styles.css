@@ -1,0 +1,61 @@
+:root {
+  --bg: #0D1117;
+  --card: #161B22;
+  --card-2: #1F2630;
+  --border: #2B3442;
+  --text: #E6EDF3;
+  --muted: #8B949E;
+  --gold: #F59E0B;
+  --sage: #10B981;
+}
+
+html.light {
+  --bg: #F7F6F2;
+  --card: #FFFFFF;
+  --card-2: #EFECE6;
+  --border: #DDD6C8;
+  --text: #1C1917;
+  --muted: #6B655B;
+  --gold: #B45309;
+  --sage: #059669;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.surface-card {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+}
+
+.surface-subtle {
+  background-color: var(--card-2);
+  border: 1px solid var(--border);
+}
+
+.text-muted { color: var(--muted); }
+.accent-gold { color: var(--gold); }
+.accent-sage { color: var(--sage); }
+.bg-gold { background-color: var(--gold); color: #0D1117; }
+.bg-sage { background-color: var(--sage); color: #0D1117; }
+
+.badge-physics { background-color: rgba(2, 132, 199, 0.16); color: #38BDF8; border: 1px solid rgba(2, 132, 199, 0.35); }
+.badge-chemistry { background-color: rgba(217, 119, 6, 0.16); color: #FBBF24; border: 1px solid rgba(217, 119, 6, 0.35); }
+.badge-biology { background-color: rgba(5, 150, 105, 0.16); color: #34D399; border: 1px solid rgba(5, 150, 105, 0.35); }
+.badge-chitchat { background-color: rgba(168, 85, 247, 0.16); color: #C084FC; border: 1px solid rgba(168, 85, 247, 0.35); }
+
+.opt-btn {
+  background-color: var(--card-2);
+  border: 1px solid var(--border);
+  transition: all 0.15s ease;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--gold); transform: translateY(-1px); }
+.opt-selected { border-color: var(--gold) !important; background-color: rgba(245, 158, 11, 0.14) !important; }
+.opt-correct { border-color: #10B981 !important; background-color: rgba(16, 185, 129, 0.16) !important; }
+.opt-wrong { border-color: #EF4444 !important; background-color: rgba(239, 68, 68, 0.16) !important; }
+
+.nav-active { color: var(--gold); border-bottom: 2px solid var(--gold); }
