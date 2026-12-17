@@ -1,4 +1,7 @@
-const API_BASE = "";
+const API_BASE =
+  window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? ""
+    : "https://practice-app-1-a58r.onrender.com";
 
 const state = {
   users: [],
